@@ -3,15 +3,13 @@ import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 import { generateAndSendInvoice } from './services/invoiceService.js';
 import { verifyJWTToken, verifyProjectAccess } from './middleware/auth.js';
-import { validateInvoiceBody } from './middleware/validate.js';
-import { isPdfReady, shutdownPdf } from './services/pdf.js';
+import { validateInvoiceBody, validateRenderBody } from './middleware/validate.js';
+import { isPdfReady, renderDocumentPdf, shutdownPdf } from './services/pdf.js';
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
-
 const ipRateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: Number(process.env.RATE_LIMIT_PER_HOUR || 100),
@@ -19,6 +17,33 @@ const ipRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+// Documents HTML autonomes → PDF, renvoyés à l'appelant (rien n'est archivé ni
+// envoyé). Déclarée avant le parseur global : les photos incluses dépassent 1 Mo,
+// et ce gros corps n'est lu qu'une fois le token vérifié.
+app.post(
+  '/api/v1/render-pdf',
+  ipRateLimiter,
+  verifyJWTToken,
+  verifyProjectAccess,
+  express.json({ limit: '25mb' }),
+  validateRenderBody,
+  async (req, res) => {
+    try {
+      const pdfs = [];
+      for (const html of req.body.documents) {
+        pdfs.push((await renderDocumentPdf(html)).toString('base64'));
+      }
+      return res.json({ pdfs });
+    } catch (err) {
+      const correlationId = crypto.randomUUID();
+      console.error('[RENDER]', JSON.stringify({ correlationId, project: req.project, message: err.message }));
+      return res.status(500).json({ error: 'Erreur serveur', correlationId });
+    }
+  }
+);
+
+app.use(express.json({ limit: '1mb' }));
 
 // Liveness: process up. Pas de dépendances externes.
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));

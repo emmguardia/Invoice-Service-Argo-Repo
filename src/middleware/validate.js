@@ -4,6 +4,7 @@ const MAX_PRICE = 100_000;
 const MAX_QTY = 1000;
 const MAX_NAME = 200;
 const MAX_STR = 500;
+const MAX_DOCUMENTS = 3;
 
 const bad = (res, details) =>
   res.status(400).json({ error: 'Validation error', details });
@@ -47,6 +48,15 @@ function validateAddress(a) {
     isStr(a.city ?? '', 128) &&
     isStr(a.country ?? '', 64)
   );
+}
+
+export function validateRenderBody(req, res, next) {
+  const documents = req.body?.documents;
+  if (!Array.isArray(documents) || documents.length === 0 || documents.length > MAX_DOCUMENTS
+    || !documents.every((d) => typeof d === 'string' && d.length > 0)) {
+    return bad(res, `documents: 1..${MAX_DOCUMENTS} chaînes HTML`);
+  }
+  next();
 }
 
 export function validateInvoiceBody(req, res, next) {

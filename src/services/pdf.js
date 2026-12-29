@@ -54,6 +54,44 @@ export async function renderPdf(html) {
   }
 }
 
+// Côté le plus long d'une photo dans le PDF, en pixels (≈ 300 dpi sur la fiche).
+const PHOTO_MAX_PX = 400;
+
+/**
+ * PDF d'un document HTML fourni par l'appelant. Le document n'est pas de
+ * confiance : ni script, ni réseau, seules les images data: s'affichent.
+ * Marges et format viennent de sa règle @page.
+ */
+export async function renderDocumentPdf(html) {
+  const browser = await getBrowser();
+  const context = await browser.newContext({ javaScriptEnabled: false, offline: true });
+  try {
+    await context.route('**/*', (route) => route.abort());
+    const page = await context.newPage();
+    await page.setContent(html, { waitUntil: 'load' });
+    // Les photos de la boutique pèsent jusqu'à 3 Mo : réduites ici, sinon le PDF
+    // dépasse la taille acceptée en pièce jointe.
+    await page.evaluate(async (max) => {
+      for (const img of document.querySelectorAll('img.photo')) {
+        const scale = max / Math.max(img.naturalWidth, img.naturalHeight);
+        if (!img.naturalWidth || scale >= 1) continue;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = canvas.toDataURL('image/jpeg', 0.85);
+        await img.decode();
+      }
+    }, PHOTO_MAX_PX);
+    return await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  } finally {
+    await context.close();
+  }
+}
+
 export async function shutdownPdf() {
   if (browserPromise) {
     try {
