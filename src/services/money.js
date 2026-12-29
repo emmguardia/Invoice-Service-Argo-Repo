@@ -20,7 +20,9 @@ export function computeTotals(orderData) {
   const itemsCents = lines.reduce((s, l) => s + l.lineCents, 0);
   const shippingCents = toCents(orderData.shippingCost ?? 5.9);
 
-  const expectedCents = itemsCents + shippingCents;
+  const feesCents = toCents(orderData.feesCost ?? 0);
+
+  const expectedCents = itemsCents + shippingCents + feesCents;
   const declaredCents =
     orderData.totalAmount != null ? toCents(orderData.totalAmount) : expectedCents;
 
@@ -39,6 +41,7 @@ export function computeTotals(orderData) {
     lines,
     itemsCents,
     shippingCents,
+    feesCents,
     totalCents: declaredCents,
   };
 }

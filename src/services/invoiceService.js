@@ -53,9 +53,9 @@ function formatShippingAddress(ship) {
   return parts.join(', ') || '-';
 }
 
-function buildInvoiceHtml(orderData, orderNumber) {
+export function buildInvoiceHtml(orderData, orderNumber) {
   const template = getTemplate(TEMPLATE_NAME);
-  const { lines, itemsCents, shippingCents, totalCents } = computeTotals(orderData);
+  const { lines, itemsCents, shippingCents, feesCents, totalCents } = computeTotals(orderData);
 
   const items = lines.map((l) => ({
     name: l.name,
@@ -73,11 +73,13 @@ function buildInvoiceHtml(orderData, orderNumber) {
     items,
     subtotal: fromCents(itemsCents),
     shipping_cost: fromCents(shippingCents),
+    fees: feesCents > 0 ? fromCents(feesCents) : null,
     total: fromCents(totalCents),
     shipping_address: formatShippingAddress(orderData.shippingAddress),
     customer_name: orderData.customerName || 'Client',
     customer_email: orderData.customerEmail || '',
     date: fmtDate(now),
+    paid_date: fmtDate(orderData.paidAt ? new Date(orderData.paidAt) : now),
     due_date: PAYMENT_TERMS_DAYS > 0 ? fmtDate(dueDate) : 'à réception',
     vendor_siret: VENDOR_SIRET,
   });

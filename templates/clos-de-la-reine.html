@@ -105,6 +105,12 @@
       <span>Frais de port</span>
       <span>{{ shipping_cost }} €</span>
     </div>
+    {{#if fees}}
+    <div class="total-row">
+      <span>Frais applicables</span>
+      <span>{{ fees }} €</span>
+    </div>
+    {{/if}}
     <div class="total-row grand-total">
       <span>Total à payer</span>
       <span>{{ total }} €</span>
@@ -113,7 +119,7 @@
 
   <div class="legal">
     <h4>Conditions de paiement</h4>
-    <p>Paiement reçu par carte bancaire (Stripe) le {{ date }}.</p>
+    <p>Paiement reçu par carte bancaire (Stripe) le {{ paid_date }}.</p>
     <p>En cas de retard de paiement, application d'une pénalité égale au taux directeur de la BCE majoré de 10 points (art. L441-10 C. com.) et d'une indemnité forfaitaire de 40 € pour frais de recouvrement (art. D441-5 C. com.).</p>
     <p>Pas d'escompte pour paiement anticipé.</p>
 

@@ -86,6 +86,14 @@ export function validateInvoiceBody(req, res, next) {
     const s = Number(order_data.shippingCost);
     if (!Number.isFinite(s) || s < 0 || s > MAX_PRICE) return bad(res, 'shippingCost invalide');
   }
+  if (order_data.feesCost != null) {
+    const f = Number(order_data.feesCost);
+    if (!Number.isFinite(f) || f < 0 || f > MAX_PRICE) return bad(res, 'feesCost invalide');
+  }
+  if (order_data.paidAt != null
+    && (!isStr(order_data.paidAt, 40) || Number.isNaN(Date.parse(order_data.paidAt)))) {
+    return bad(res, 'paidAt invalide');
+  }
   if (order_data.totalAmount != null) {
     const t = Number(order_data.totalAmount);
     if (!Number.isFinite(t) || t < 0 || t > MAX_PRICE * MAX_QTY) return bad(res, 'totalAmount invalide');
