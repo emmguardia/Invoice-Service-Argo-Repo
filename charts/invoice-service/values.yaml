@@ -5,7 +5,7 @@ imagePullSecrets:
   - name: ghcr-secret
 
 service:
-  image: ghcr.io/emmguardia/invoice-service@sha256:2319ff9246d44ef0d5df4093c0f45514143dbcbb21e2e00add7939a36737a045
+  image: ghcr.io/emmguardia/invoice-service@sha256:9c83d2de6c4c4a7d448241954bff9a8c512155e607c9606ac6edcc630b2d16c3
   imagePullPolicy: IfNotPresent
   replicas: 1
   port: 8080
