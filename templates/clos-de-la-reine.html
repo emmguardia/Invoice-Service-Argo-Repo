@@ -5,15 +5,15 @@
   <title>Facture {{ order_number }} - Le Clos de la Reine</title>
   <style>
     /* Pas de fonts externes (sécurité + reproductibilité offline). Fallback système. */
-    body { font-family: Georgia, "Times New Roman", serif; color: #333; margin: 0; padding: 40px; line-height: 1.6; font-size: 15px; }
-    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 40px; }
+    body { font-family: Georgia, "Times New Roman", serif; color: #333; margin: 0; padding: 0; line-height: 1.45; font-size: 15px; }
+    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 16px; margin-bottom: 26px; }
     .brand h1 { margin: 0; font-size: 28px; font-weight: bold; }
     .brand p { font-size: 12px; margin: 5px 0; color: #555; }
     .invoice-details { text-align: right; }
     .invoice-details h2 { margin: 0; font-size: 20px; color: #555; }
     .invoice-details p { margin: 4px 0; font-size: 14px; }
 
-    .addresses { display: flex; justify-content: space-between; margin-bottom: 40px; }
+    .addresses { display: flex; justify-content: space-between; margin-bottom: 24px; }
     .address-box h3 { font-size: 12px; text-transform: uppercase; color: #777; margin-bottom: 8px; }
     .address-box p { margin: 0; font-size: 14px; line-height: 1.5; }
 
@@ -21,7 +21,7 @@
 
     table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
     th { text-align: left; font-size: 12px; text-transform: uppercase; color: #777; border-bottom: 1px solid #eee; padding: 10px 0; }
-    td { padding: 15px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+    td { padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px; }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
 
@@ -29,11 +29,11 @@
     .total-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
     .total-row.grand-total { border-top: 2px solid #000; margin-top: 10px; padding-top: 12px; font-weight: bold; font-size: 18px; }
 
-    .legal { clear: both; margin-top: 40px; font-size: 11px; color: #555; line-height: 1.5; }
+    .legal { clear: both; padding-top: 26px; font-size: 11px; color: #555; line-height: 1.5; }
     .legal h4 { font-size: 11px; text-transform: uppercase; color: #777; margin: 12px 0 4px; }
     .legal p { margin: 2px 0; }
 
-    .footer { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; font-size: 11px; color: #888; text-align: center; }
+    .footer { margin-top: 16px; border-top: 1px solid #eee; padding-top: 6px; font-size: 11px; color: #888; text-align: center; }
     .legal-mention { font-style: italic; margin-top: 10px; }
   </style>
 </head>
@@ -47,7 +47,7 @@
     <div class="invoice-details">
       <h2>Facture n° {{ order_number }}</h2>
       <p>Date d'émission : {{ date }}</p>
-      <p>Date d'échéance : {{ due_date }}</p>
+      <p>Payée le {{ paid_date }}</p>
     </div>
   </div>
 
@@ -112,7 +112,7 @@
     </div>
     {{/if}}
     <div class="total-row grand-total">
-      <span>Total à payer</span>
+      <span>Total payé</span>
       <span>{{ total }} €</span>
     </div>
   </div>
